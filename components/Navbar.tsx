@@ -1,156 +1,91 @@
+﻿"use client"
 
-"use client"
-
-import { useCallback, useEffect, useState } from "react"
-import { Menu, X } from "lucide-react"
+import { useRef, useState } from "react"
+import Image from "next/image"
 import Link from "next/link"
+import { Menu, X } from "lucide-react"
+
+import logo from "@/public/images/logo.png"
 
 const navLinks = [
-  { name: "Browse Jobs", href: "/jobs" },
-  { name: "Company", href: "/company" },
-  { name: "Pricing", href: "/pricing" },
+  { label: "Browse Jobs", href: "/jobs" },
+  { label: "Company", href: "/company" },
+  { label: "Pricing", href: "/pricing" },
+  { label: "Sign In", href: "/sign-in" },
 ]
 
-function DesktopNav() {
-  return (
-    <div className="hidden md:flex items-center gap-6 text-sm font-medium text-muted-foreground">
-      {navLinks.map((link) => (
-        <Link
-          key={link.name}
-          href={link.href}
-          className="transition-colors hover:text-foreground"
-        >
-          {link.name}
-        </Link>
-      ))}
-
-      <div className="h-4 w-px bg-border mx-2" />
-
-      <Link
-        href="/sign-in"
-        className="transition-colors hover:text-foreground"
-      >
-        Sign In
-      </Link>
-
-      <Link
-        href="/get-started"
-        className="inline-flex items-center justify-center rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-violet-700"
-      >
-        Get Started
-      </Link>
-    </div>
-  )
-}
-
-function MobileMenu({
-  isOpen,
-  closeMenu,
-}: {
-  isOpen: boolean
-  closeMenu: () => void
-}) {
-  if (!isOpen) return null
-
-  return (
-    <div
-      id="mobile-navigation"
-      className="md:hidden border-t border-border/50"
-    >
-      <div className="px-4 py-3 space-y-2">
-        {navLinks.map((link) => (
-          <Link
-            key={link.name}
-            href={link.href}
-            onClick={closeMenu}
-            className="block rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
-          >
-            {link.name}
-          </Link>
-        ))}
-
-        <div className="border-t border-border/50 my-2" />
-
-        <Link
-          href="/sign-in"
-          onClick={closeMenu}
-          className="block rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent"
-        >
-          Sign In
-        </Link>
-
-        <Link
-          href="/get-started"
-          onClick={closeMenu}
-          className="block rounded-lg bg-violet-600 px-4 py-2 text-center text-sm font-medium text-white hover:bg-violet-700"
-        >
-          Get Started
-        </Link>
-      </div>
-    </div>
-  )
-}
+const linkClasses =
+  "block rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-violet-600"
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
-
-  const closeMenu = useCallback(() => setIsOpen(false), [])
-
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setIsOpen(false)
-      }
-    }
-
-    window.addEventListener("keydown", onKeyDown)
-
-    return () => {
-      window.removeEventListener("keydown", onKeyDown)
-    }
-  }, [])
+  const toggleRef = useRef<HTMLButtonElement>(null)
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 px-4 pt-4 md:px-6">
-      <nav className="mx-auto w-full max-w-7xl rounded-2xl border border-border/50 bg-background/90 shadow-lg backdrop-blur-xl supports-[backdrop-filter]:bg-background/80">
+    <header className="sticky top-0 z-50 h-0 px-4 sm:px-6">
+      <nav
+        aria-label="Main navigation"
+        className="relative top-4 mx-auto grid w-full max-w-[1200px] grid-cols-[1fr_auto] items-center gap-x-4 rounded-2xl border border-slate-200/60 bg-white/95 px-4 shadow-sm backdrop-blur-md md:grid-cols-[1fr_auto_1fr] md:px-6"
+        onKeyDown={(event) => {
+          if (
+            event.key === "Escape" &&
+            isOpen &&
+            toggleRef.current?.getClientRects().length
+          ) {
+            setIsOpen(false)
+            toggleRef.current.focus()
+          }
+        }}
+      >
+        <Link
+          href="/"
+          className="my-3 w-fit rounded-sm focus-visible:outline-2 focus-visible:outline-violet-600"
+          onClick={() => setIsOpen(false)}
+        >
+          <Image src={logo} alt="Hireloop home" className="h-8 w-auto" />
+        </Link>
 
-        <div className="flex min-h-16 items-center justify-between gap-6 px-5 py-3 md:px-8">
+        <button
+          ref={toggleRef}
+          type="button"
+          className="my-2 grid size-11 place-items-center rounded-lg text-slate-900 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-violet-600 md:hidden"
+          aria-label={isOpen ? "Close menu" : "Open menu"}
+          aria-expanded={isOpen}
+          aria-controls="main-navigation"
+          onClick={() => setIsOpen((open) => !open)}
+        >
+          {isOpen ? (
+            <X className="size-5" aria-hidden="true" />
+          ) : (
+            <Menu className="size-5" aria-hidden="true" />
+          )}
+        </button>
 
-          {/* Logo */}
+        <div
+          id="main-navigation"
+          className={`${isOpen ? "grid" : "hidden"} col-span-full max-h-[calc(100dvh-5rem)] gap-2 overflow-auto border-t border-slate-200 py-3 md:col-span-2 md:grid md:grid-cols-[auto_1fr] md:items-center md:gap-4 md:overflow-visible md:border-0`}
+        >
+          <ul className="grid gap-1 md:flex">
+            {navLinks.map(({ label, href }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  className={linkClasses}
+                  onClick={() => setIsOpen(false)}
+                >
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
           <Link
-            href="/"
-            className="flex shrink-0 items-center gap-0.5"
+            href="/get-started"
+            className="rounded-lg bg-violet-600 px-4 py-2.5 text-center text-sm font-semibold text-white shadow-sm shadow-violet-500/30 hover:bg-violet-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 md:justify-self-end"
+            onClick={() => setIsOpen(false)}
           >
-            <span className="text-xl font-bold tracking-tight text-blue-400">
-              hirel
-            </span>
-            <span className="text-xl font-bold tracking-tight text-orange-500">
-              oop
-            </span>
+            Get Started
           </Link>
-
-          {/* Desktop Navigation */}
-          <DesktopNav />
-
-          {/* Mobile Toggle */}
-          <button
-            type="button"
-            onClick={() => setIsOpen((prev) => !prev)}
-            className="inline-flex items-center justify-center rounded-lg p-2 text-foreground transition-colors hover:bg-accent md:hidden"
-            aria-label={isOpen ? "Close menu" : "Open menu"}
-            aria-expanded={isOpen}
-            aria-controls="mobile-navigation"
-          >
-            {isOpen ? (
-              <X className="size-5" />
-            ) : (
-              <Menu className="size-5" />
-            )}
-          </button>
-
         </div>
-
-        <MobileMenu isOpen={isOpen} closeMenu={closeMenu} />
       </nav>
     </header>
   )

@@ -1,4 +1,7 @@
+"use client"
+
 import { Geist, Geist_Mono } from "next/font/google"
+import { usePathname } from "next/navigation"
 
 import "./globals.css"
 import Navbar from "@/components/Navbar"
@@ -11,11 +14,16 @@ const fontMono = Geist_Mono({
   variable: "--font-mono",
 })
 
+const AUTH_PATHS = ["/sign-in", "/sign-up"]
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const pathname = usePathname()
+  const showNavbar = !AUTH_PATHS.includes(pathname)
+
   return (
     <html
       lang="en"
@@ -28,7 +36,7 @@ export default function RootLayout({
       )}
     >
       <body>
-        <Navbar />
+        {showNavbar && <Navbar />}
         {children}
       </body>
     </html>

@@ -22,6 +22,7 @@ export default function SignUpPage() {
     name: string
     email: string
     password: string
+    role: "seeker" | "recruiter" | "admin"
     image?: string
   }
 
@@ -30,8 +31,11 @@ export default function SignUpPage() {
       name: data.name, // requiered, The name of the user.
       email: data.email, // required, The email address of the user.
       password: data.password, // required, The password of the user. It should be at least 8 characters long and max 128 by default.
+      role: data.role, // The role of the user (seeker, recruiter or admin).
       image: data.image, // An optional profile image of the user.
       callbackURL: `${process.env.NEXT_PUBLIC_BETTER_AUTH_URL}/`, // An optional URL to redirect to after the user signs up.
+    } as Parameters<typeof authClient.signUp.email>[0] & {
+      role: "seeker" | "recruiter" | "admin"
     })
 
     console.log("Sign Up Response:", signUpResponse, error)
@@ -43,6 +47,7 @@ export default function SignUpPage() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
+  const [role, setRole] = useState<"seeker" | "recruiter" | "admin">("seeker")
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -63,7 +68,10 @@ export default function SignUpPage() {
       name,
       email,
       password,
+      role,
       callbackURL: `${process.env.NEXT_PUBLIC_BETTER_AUTH_URL}/`,
+    } as Parameters<typeof signUp.email>[0] & {
+      role: "seeker" | "recruiter" | "admin"
     })
 
     if (err) {
@@ -258,6 +266,43 @@ export default function SignUpPage() {
                     <Eye className="h-4 w-4" aria-hidden="true" />
                   )}
                 </button>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label
+                htmlFor="role"
+                className="block text-sm font-medium text-slate-300"
+              >
+                I am a
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                {["seeker", "recruiter", "admin"].map((option) => (
+                  <label
+                    key={option}
+                    htmlFor={`role-${option}`}
+                    className="flex flex-col items-center justify-center rounded-lg border py-3 text-sm text-slate-300 transition-colors hover:border-violet-500 hover:text-slate-100"
+                  >
+                    <input
+                      id={`role-${option}`}
+                      name="role"
+                      type="radio"
+                      value={option}
+                      checked={role === option}
+                      onChange={() =>
+                        setRole(option as "seeker" | "recruiter" | "admin")
+                      }
+                      className="sr-only peer"
+                    />
+                    <span className={`
+                      mt-2 text-${
+                        role === option ? "violet-400 font-semibold" : "slate-500"
+                      }
+                    `}>
+                      {option.charAt(0).toUpperCase() + option.slice(1)}
+                    </span>
+                  </label>
+                ))}
               </div>
             </div>
 

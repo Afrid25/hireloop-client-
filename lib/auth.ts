@@ -5,18 +5,28 @@ import { mongodbAdapter } from "@better-auth/mongo-adapter"
 const client = new MongoClient(process.env.BETTER_AUTH_DB_URI as string) 
 const db = client.db("hireloopdb")
 
-export const auth = betterAuth({
+export const authOptions = {
     baseURL: process.env.BETTER_AUTH_URL,
-    emailAndPassword:{
+    emailAndPassword: {
         enabled: true,
     },
+    user: {
+        additionalFields: {
+            role: {
+                type: ["seeker", "recruiter", "admin"],
+                input: true,
+            },
+        },
+    },
     socialProviders: {
-        google: { 
-            clientId: process.env.GOOGLE_CLIENT_ID as string, 
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET as string, 
-        }, 
+        google: {
+            clientId: process.env.GOOGLE_CLIENT_ID as string,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+        },
     },
     database: mongodbAdapter(db, {
         client,
     }),
-})
+}
+
+export const auth = betterAuth(authOptions)
